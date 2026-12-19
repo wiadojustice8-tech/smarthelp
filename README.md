@@ -7,8 +7,13 @@ Your personal study planner. Upload your lecture timetable and lecture notes, an
 
 Everything runs **inside your browser**. There is no server and no account, and your files never leave your device.
 
-> **Status:** Phase 1 of 5 – layout, theme and 3D background.
-> Coming next: (2) file uploads + setup wizard, (3) timetable + study plan generator, (4) offline chatbot, (5) progress, backup, phone install, deploy.
+> **Status:** Phase 2 of 5 – file uploads, file reading and the setup wizard. ✅ Phase 1 (layout, theme, 3D) is done.
+> Coming next: (3) study timetable generator, (4) offline chatbot, (5) progress, backup, phone install, deploy.
+
+## Try it in 1 minute
+
+- **Sample semester:** on the Today page, tap **Load sample semester** to fill the app with made-up courses, classes and topics. Tap **Clear sample** when you're done.
+- **Sample files:** the `public/samples` folder has a timetable PDF, a timetable screenshot and some PowerPoint slides. Start the setup (Today → step 1) and drop them in to see how files are read.
 
 ---
 
@@ -65,6 +70,12 @@ npm run dev
 | `npm run build` | Checks the code for mistakes and makes the final website in the `dist` folder. |
 | `npm run preview` | Shows the built `dist` website, the same as it will look online. |
 | `npm run lint` | Looks for common coding problems. |
+| `npm test` | Runs the automatic checks (unit tests) for the file readers. |
+
+> **About the "vulnerability" warning after `npm install`:** npm may say the `xlsx` (SheetJS) package has
+> known security issues. The fixed version is only published on SheetJS's own website. SmartHelp only uses it to
+> open **your own** Excel/CSV files on **your own** device, so this is low risk. To use the newest version on your laptop, run:
+> `npm install https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`
 
 ## 5. Deploying it online (free, GitHub Pages)
 
@@ -79,6 +90,16 @@ src/
   main.tsx                  Starts the app
   App.tsx                   Page layout + list of pages (routes)
   index.css                 Colours, fonts and the "glass" card style
+  data/
+    db.ts                   The on-device database (IndexedDB via Dexie)
+    types.ts                What is stored: courses, topics, lectures, files, setup answers
+    store.ts                Functions to read and save data
+    sample.ts               The demo semester
+  parsing/                  Reading files (all inside your browser)
+    pdf.ts / pptx.ts / docx.ts / sheet.ts / ocr.ts   One reader per file type
+    analyze.ts              Guesses the course code, course name and topics
+    timetable.ts            Turns a timetable grid/photo into weekly classes
+    __tests__/              Automatic checks for the guessing code
   lib/
     prefs.ts                Display settings (3D on/off, quality)
     media.ts                Phone / reduced-motion detection
@@ -88,8 +109,25 @@ src/
     background/Background.tsx  Glows + decides when to show 3D
     layout/                 Sidebar (laptop), bottom bar (phone), logo
     ui/                     Reusable pieces: cards, buttons, switches…
-  pages/                    One file per page (Today, Week, Exams, …)
+    upload/                 Drag-and-drop box and the review screens
+    timetable/              Weekly grid and the editable class list
+    setup/                  The setup questions
+  pages/                    One file per page (Today, Week, Exams, Setup, …)
+scripts/copy-ocr-assets.mjs Copies the photo-reading engine into the app so it works offline
 ```
+
+### How file reading works
+
+| File | How it's read |
+|---|---|
+| PDF | pdf.js reads the text **and where it sits on the page** (needed to rebuild timetable grids). Scanned pages are read with OCR. |
+| PowerPoint (.pptx) | A .pptx is a zip of XML files – SmartHelp reads each slide's title and text. |
+| Word (.docx) | mammoth – headings become topics. |
+| Excel / CSV | SheetJS – either a list (Course, Day, Start, End, Venue) or a grid like a printed timetable. |
+| Photo / screenshot | Tesseract.js OCR, fully offline. The first photo loads ~7 MB, which is then cached. |
+
+Reading is never perfect, so you **always** get an editable preview before anything is saved.
+Tips for photos: take them straight on, in good light, and crop to the timetable.
 
 ### Changing the colours
 

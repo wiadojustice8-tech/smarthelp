@@ -10,6 +10,7 @@ import UploadsPage from './pages/UploadsPage'
 import TimetablePage from './pages/TimetablePage'
 import ProgressPage from './pages/ProgressPage'
 import SettingsPage from './pages/SettingsPage'
+import SetupPage from './pages/SetupPage'
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
               <Route path="/timetable" element={<TimetablePage />} />
               <Route path="/progress" element={<ProgressPage />} />
               <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/setup" element={<SetupPage />} />
               <Route path="*" element={<TodayPage />} />
             </Routes>
           </main>
