@@ -12,6 +12,7 @@ import ProgressPage from './pages/ProgressPage'
 import SettingsPage from './pages/SettingsPage'
 import SetupPage from './pages/SetupPage'
 import { Toaster } from './components/ui/Toast'
+import { ChatWidget } from './components/chat/ChatWidget'
 
 export default function App() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
         </div>
       </div>
       <BottomNav />
+      <ChatWidget />
       <Toaster />
     </>
   )

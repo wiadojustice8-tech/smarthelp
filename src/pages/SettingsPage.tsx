@@ -74,7 +74,7 @@ export default function SettingsPage() {
           <ul className="space-y-1 text-sm text-slate-400">
             <li>Time zone: <span className="text-slate-200">Ghana (GMT)</span> – it's {formatTime()} now.</li>
             <li>No account, no server: files are read inside your browser and never uploaded.</li>
-            <li>SmartHelp v0.3 · Phase 3</li>
+            <li>SmartHelp v0.4 · Phase 4</li>
           </ul>
         </GlassCard>
       </div>

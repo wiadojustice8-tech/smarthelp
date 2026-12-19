@@ -6,7 +6,7 @@ import { X } from 'lucide-react'
 export function Toaster() {
   const list = useSyncExternalStore(subscribeToasts, getToasts)
   return (
-    <div aria-live="polite" className="no-print pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex flex-col items-center gap-2 px-4 md:bottom-6">
+    <div aria-live="polite" className="no-print pointer-events-none fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-[70] flex flex-col items-center gap-2 px-4 md:bottom-6">
       {list.map((t) => (
         <div key={t.id} className="glass pointer-events-auto flex max-w-md items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-100 shadow-2xl ring-1 ring-gold/30">
           <span className="flex-1">{t.text}</span>

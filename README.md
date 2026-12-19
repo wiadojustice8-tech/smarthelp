@@ -7,13 +7,14 @@ Your personal study planner. Upload your lecture timetable and lecture notes, an
 
 Everything runs **inside your browser**. There is no server and no account, and your files never leave your device.
 
-> **Status:** Phase 3 of 5 – the study timetable generator. ✅ Done: (1) layout, theme, 3D, (2) file uploads and setup wizard.
-> Coming next: (4) offline chatbot, (5) progress, backup, phone install, deploy.
+> **Status:** Phase 4 of 5 – the offline chat assistant. ✅ Done: (1) layout, theme, 3D, (2) file uploads and setup wizard, (3) study timetable generator.
+> Coming next: (5) progress, backup, phone install, deploy.
 
 ## Try it in 1 minute
 
 - **Sample semester:** on the Today page, tap **Load sample semester** to fill the app with made-up courses, classes and topics. Tap **Clear sample** when you're done.
 - **Then build the plan:** Today → step 4 → **Generate my study timetable**. Look at **Week**, **Today** and **Exams**.
+- **Chat:** tap the round gold–purple bubble (bottom right) and ask “What should I study today?” or “Find Thevenin in my notes”.
 - **Sample files:** the `public/samples` folder has a timetable PDF, a timetable screenshot and some PowerPoint slides. Start the setup (Today → step 1) and drop them in to see how files are read.
 
 ---
@@ -71,7 +72,7 @@ npm run dev
 | `npm run build` | Checks the code for mistakes and makes the final website in the `dist` folder. |
 | `npm run preview` | Shows the built `dist` website, the same as it will look online. |
 | `npm run lint` | Looks for common coding problems. |
-| `npm test` | Runs the automatic checks (unit tests) for the file readers and the study planner. |
+| `npm test` | Runs the automatic checks (unit tests) for the file readers, the study planner and the chat. |
 
 > **About the "vulnerability" warning after `npm install`:** npm may say the `xlsx` (SheetJS) package has
 > known security issues. The fixed version is only published on SheetJS's own website. SmartHelp only uses it to
@@ -96,6 +97,13 @@ src/
     types.ts                What is stored: courses, topics, lectures, files, setup answers
     store.ts                Functions to read and save data
     sample.ts               The demo semester
+  chat/                     The offline chat assistant (no screen code – easy to test)
+    engine.ts               Understands questions and builds answers
+    nlp.ts                  Finds courses, days and search words in what you type
+    search.ts               Searches the text of your notes
+    aiEngine.ts             Which engine is used + how to plug in a real AI later
+    types.ts                The ChatEngine interface
+    __tests__/              Automatic checks for the chat
   planner/                  Building the study plan (no database code – easy to test)
     rules.ts                All the numbers: review days, ramp-up, weights…
     calendar.ts             Free time, session slots, clash checks
@@ -122,6 +130,7 @@ src/
     timetable/              Weekly grid and the editable class list
     setup/                  The setup questions
     plan/                   Day list, session details, "update plan" banner
+    chat/                   The chat bubble and chat window
   pages/                    One file per page (Today, Week, Exams, Setup, …)
 scripts/copy-ocr-assets.mjs Copies the photo-reading engine into the app so it works offline
 ```
@@ -145,6 +154,29 @@ Using the plan:
 - **Print / PDF:** Week → **Print / PDF** prints a clean black-and-white table of that week. Choose *Save as PDF* as the printer to get a file.
 
 Automatic checks for all of this are in `src/planner/__tests__/planner.test.ts` (run `npm test`).
+
+### The chat assistant
+
+The bubble in the bottom-right corner opens a chat that **works offline** and only reads the data on your device. It understands questions like:
+
+| Ask | It does |
+|---|---|
+| What should I study today? / What's on tomorrow? / My plan for Friday | Lists that day's sessions (and how long they are) |
+| What's next? / What should I study for EE 251? | Your next session, with a “Mark it done” button |
+| When is my EE 251 midsem? / When is the circuits exam? | Midsem and exam dates for that course |
+| How many days until my exams? / How long till my midsems? | Countdown to each one |
+| What topics are in MATH 251? / Hard topics in thermo | The course's topics (★ = hard) |
+| Find Thevenin in my notes / Search for Laplace | Snippets from your slides with the file name and page/slide |
+| I finished my session / Done with EE 251 | Marks it done (with Undo) |
+| I missed today's session / I couldn't study | Marks it missed and moves it to your next free slot |
+| Where is my next lecture? / Lectures tomorrow | Lectures and venues |
+| How much have I studied this week? | Sessions, hours and your streak |
+
+It recognises course codes written any way (“ee251”, “EE-251”), course names and short forms (“circuits”, “thermo”, “maths”), and small typos. If it isn't sure which course you mean, it asks with buttons. If it doesn't understand, it says so politely and suggests questions.
+
+**How it works:** `src/chat/engine.ts` has a list of “intents” – each scores how well your message matches (by keywords) and builds the answer from your data. To teach it a new question, add an intent there and a test in `src/chat/__tests__/chat.test.ts`.
+
+**Adding a real AI later:** the chat window only talks to the `ChatEngine` interface (`src/chat/types.ts`). `src/chat/aiEngine.ts` explains how to swap in an online AI, with an example. Note that an online AI would send your questions and a summary of your timetable to that company, so it should only ever be an opt-in setting, and an API key must never be put in the website's code.
 
 ### How file reading works
 
