@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+/* ───────────── SmartHelp theme tokens ───────────── */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --color-ink: #070712;        /* page background (near-black navy) */
+  --color-navy: #0d0f2a;       /* deep navy */
+  --color-gold: #d4af37;
+  --color-gold-light: #f3d774;
+  --color-royal: #6b2fd6;      /* purple */
+  --color-royal-light: #9b6bff;
+}
+
+html {
+  background: var(--color-ink);
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply font-sans text-slate-100 antialiased;
+  min-height: 100dvh;
+}
+
+h1, h2, h3 { @apply font-display tracking-tight; }
+
+/* Frosted-glass card */
+@utility glass {
+  background: linear-gradient(145deg, rgb(22 20 52 / 0.55), rgb(12 12 32 / 0.45));
+  border: 1px solid rgb(255 255 255 / 0.10);
+  box-shadow: 0 10px 40px -12px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  @apply backdrop-blur-lg backdrop-saturate-150;
+}
+
+/* Gold → purple gradient text */
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--color-gold-light), var(--color-gold) 40%, var(--color-royal-light));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Thin gold→purple gradient border glow */
+@utility ring-glow {
+  box-shadow: 0 0 0 1px rgb(212 175 55 / 0.35), 0 0 24px -4px rgb(107 47 214 / 0.55);
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
