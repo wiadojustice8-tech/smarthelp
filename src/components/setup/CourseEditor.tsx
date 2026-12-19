@@ -42,20 +42,20 @@ function CourseRow({ course, topics }: { course: Course; topics: Topic[] }) {
 
   return (
     <div className="rounded-2xl bg-white/[0.03] p-3 ring-1 ring-white/5">
-      <div className="grid gap-3 sm:grid-cols-[8rem_1fr_9.5rem_9.5rem_8rem]">
-        <Field label="Code">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[8rem_1fr_9.5rem_9.5rem_8rem]">
+        <Field label="Code" className="order-1 sm:order-none">
           <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} onBlur={() => code !== course.code && renameCourseCode(course.code, code)} style={{ borderLeft: `4px solid ${course.color}` }} />
         </Field>
-        <Field label="Course name">
+        <Field label="Course name" className="order-3 col-span-2 sm:order-none sm:col-span-1">
           <Input defaultValue={course.name} placeholder="e.g. Electric Circuits II" onBlur={(e) => updateCourse(course.code, { name: e.target.value.trim() })} />
         </Field>
-        <Field label="Midsem date">
+        <Field label="Midsem date" className="order-4 sm:order-none">
           <Input type="date" value={course.midsemDate ?? ''} onChange={(e) => updateCourse(course.code, { midsemDate: e.target.value || undefined })} />
         </Field>
-        <Field label="Exam date">
+        <Field label="Exam date" className="order-5 sm:order-none">
           <Input type="date" value={course.examDate ?? ''} onChange={(e) => updateCourse(course.code, { examDate: e.target.value || undefined })} />
         </Field>
-        <Field label="How hard?">
+        <Field label="How hard?" className="order-2 sm:order-none">
           <Select value={course.difficulty} onChange={(e) => updateCourse(course.code, { difficulty: e.target.value as Difficulty })}>
             <option value="easy">Easy</option>
             <option value="normal">Normal</option>
