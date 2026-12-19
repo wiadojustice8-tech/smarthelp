@@ -74,3 +74,12 @@ export function formatISO(iso: string, withWeekday = true): string {
     year: 'numeric',
   }).format(new Date(`${iso}T00:00:00Z`))
 }
+
+/** Minutes after midnight right now, Ghana time. */
+export function nowMinutes(d: Date = new Date()): number {
+  const [h, m] = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .format(d)
+    .split(':')
+    .map(Number)
+  return h * 60 + m
+}

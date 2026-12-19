@@ -7,12 +7,13 @@ Your personal study planner. Upload your lecture timetable and lecture notes, an
 
 Everything runs **inside your browser**. There is no server and no account, and your files never leave your device.
 
-> **Status:** Phase 2 of 5 – file uploads, file reading and the setup wizard. ✅ Phase 1 (layout, theme, 3D) is done.
-> Coming next: (3) study timetable generator, (4) offline chatbot, (5) progress, backup, phone install, deploy.
+> **Status:** Phase 3 of 5 – the study timetable generator. ✅ Done: (1) layout, theme, 3D, (2) file uploads and setup wizard.
+> Coming next: (4) offline chatbot, (5) progress, backup, phone install, deploy.
 
 ## Try it in 1 minute
 
 - **Sample semester:** on the Today page, tap **Load sample semester** to fill the app with made-up courses, classes and topics. Tap **Clear sample** when you're done.
+- **Then build the plan:** Today → step 4 → **Generate my study timetable**. Look at **Week**, **Today** and **Exams**.
 - **Sample files:** the `public/samples` folder has a timetable PDF, a timetable screenshot and some PowerPoint slides. Start the setup (Today → step 1) and drop them in to see how files are read.
 
 ---
@@ -70,7 +71,7 @@ npm run dev
 | `npm run build` | Checks the code for mistakes and makes the final website in the `dist` folder. |
 | `npm run preview` | Shows the built `dist` website, the same as it will look online. |
 | `npm run lint` | Looks for common coding problems. |
-| `npm test` | Runs the automatic checks (unit tests) for the file readers. |
+| `npm test` | Runs the automatic checks (unit tests) for the file readers and the study planner. |
 
 > **About the "vulnerability" warning after `npm install`:** npm may say the `xlsx` (SheetJS) package has
 > known security issues. The fixed version is only published on SheetJS's own website. SmartHelp only uses it to
@@ -95,6 +96,14 @@ src/
     types.ts                What is stored: courses, topics, lectures, files, setup answers
     store.ts                Functions to read and save data
     sample.ts               The demo semester
+  planner/                  Building the study plan (no database code – easy to test)
+    rules.ts                All the numbers: review days, ramp-up, weights…
+    calendar.ts             Free time, session slots, clash checks
+    generate.ts             The study timetable generator
+    reschedule.ts           Finds a new time for a missed session
+    ics.ts                  Calendar (.ics) export
+    fingerprint.ts / stats.ts  Spotting changes; streaks
+    __tests__/              Automatic checks for the planner
   parsing/                  Reading files (all inside your browser)
     pdf.ts / pptx.ts / docx.ts / sheet.ts / ocr.ts   One reader per file type
     analyze.ts              Guesses the course code, course name and topics
@@ -112,9 +121,30 @@ src/
     upload/                 Drag-and-drop box and the review screens
     timetable/              Weekly grid and the editable class list
     setup/                  The setup questions
+    plan/                   Day list, session details, "update plan" banner
   pages/                    One file per page (Today, Week, Exams, Setup, …)
 scripts/copy-ocr-assets.mjs Copies the photo-reading engine into the app so it works offline
 ```
+
+### How the study plan is built
+
+All the rules are in `src/planner/rules.ts` – change a number there and the plan follows. The generator itself is `src/planner/generate.ts` (it has a long comment at the top explaining each step). In short, for every day from today to your last exam:
+
+1. **Free time** = your study window (earliest → latest study time, inside wake/sleep) minus lectures (+10 min to get away), blocked times (lunch, church…) and sessions you've done or moved. It's cut into sessions of your chosen length with breaks between them.
+2. **How many sessions** = your weekday or weekend study hours ÷ session length. The **rest day** gets at most one light review; exam days get half.
+3. **Lecture reviews first:** each lecture gets a review the same evening (or next day), about 3 days later and about 7 days later. Reviews of the same course on the same day are merged.
+4. **Then study / exam prep**, shared between courses by weight: difficulty × hard topics × **ramp-up**. The ramp-up grows over the **14 days before a midsem** and the **28 days before an exam** (up to 5× the normal share). In the last 3 days, every second session is **past questions**. Within a course, the topic you haven't studied for longest comes next, and **hard topics come up about twice as often**.
+5. Sessions are **spread through the day**, not crammed together.
+
+Using the plan:
+
+- **Done / missed:** tick ✓ on Today or Week. Tap ✕ ("I missed it") and the session moves to your next free slot in the coming week, before that course's exam.
+- **Moving:** drag a session on the Week grid (on a phone: press and hold, then drag), or tap it → **Move**. SmartHelp refuses times that clash and tells you why.
+- **Changed something?** If you edit lectures, topics, exam dates or answers, a banner offers **Update plan**. Sessions you've done, missed or moved stay as they are.
+- **Add to calendar:** Week → **Add to calendar** downloads a `.ics` file with your upcoming sessions (with a 10-minute reminder), weekly lectures and exam dates. On iPhone, open the file and tap *Add All*. For Google Calendar, go to calendar.google.com → Settings → *Import & export* → Import.
+- **Print / PDF:** Week → **Print / PDF** prints a clean black-and-white table of that week. Choose *Save as PDF* as the printer to get a file.
+
+Automatic checks for all of this are in `src/planner/__tests__/planner.test.ts` (run `npm test`).
 
 ### How file reading works
 

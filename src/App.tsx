@@ -11,6 +11,7 @@ import TimetablePage from './pages/TimetablePage'
 import ProgressPage from './pages/ProgressPage'
 import SettingsPage from './pages/SettingsPage'
 import SetupPage from './pages/SetupPage'
+import { Toaster } from './components/ui/Toast'
 
 export default function App() {
   return (
@@ -36,6 +37,7 @@ export default function App() {
         </div>
       </div>
       <BottomNav />
+      <Toaster />
     </>
   )
 }

@@ -3,7 +3,7 @@
  * Nothing here is ever sent to a server.
  */
 import Dexie, { type EntityTable } from 'dexie'
-import type { Course, Lecture, SetupAnswers, StoredFile, Topic } from './types'
+import type { Course, Lecture, SetupAnswers, StoredFile, StudySession, Topic } from './types'
 
 export const db = new Dexie('smarthelp') as Dexie & {
   courses: EntityTable<Course, 'code'>
@@ -11,6 +11,7 @@ export const db = new Dexie('smarthelp') as Dexie & {
   lectures: EntityTable<Lecture, 'id'>
   files: EntityTable<StoredFile, 'id'>
   setup: EntityTable<SetupAnswers, 'key'>
+  sessions: EntityTable<StudySession, 'id'>
 }
 
 // Only indexed fields are listed here; other fields are stored too.
@@ -20,6 +21,11 @@ db.version(1).stores({
   lectures: '++id, courseCode, day',
   files: '++id, kind, courseCode, addedAt',
   setup: 'key',
+})
+
+// Version 2 adds the study plan.
+db.version(2).stores({
+  sessions: '++id, date, courseCode, status',
 })
 
 /**

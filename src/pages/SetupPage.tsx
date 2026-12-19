@@ -3,7 +3,7 @@
  *   1. Timetable  2. Notes  3. Questions (semester, courses & exams, routine, study style)  4. Generate
  * Every answer is saved as you go, so you can leave and come back.
  */
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Wand2 } from 'lucide-react'
 import { GlassCard } from '../components/ui/GlassCard'
@@ -16,6 +16,7 @@ import { WeekGrid } from '../components/timetable/WeekGrid'
 import { CourseEditor } from '../components/setup/CourseEditor'
 import { RoutineForm, SemesterForm, StudyForm } from '../components/setup/QuestionForms'
 import { markDone, useCourses, useFiles, useLectures, useSetup, useTopics } from '../data/store'
+import { buildPlanWithToast } from '../components/plan/sessionMeta'
 
 const STEPS = [
   { stage: 0, title: 'Upload your lecture timetable', sub: 'A PDF, photo or screenshot of your weekly timetable.' },
@@ -136,6 +137,17 @@ function SavedNotes() {
 
 function Summary({ go }: { go: (s: number) => void }) {
   const { setup } = useSetup()
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const generate = async () => {
+    setBusy(true)
+    try {
+      await buildPlanWithToast()
+      navigate('/week')
+    } finally {
+      setBusy(false)
+    }
+  }
   const courses = useCourses()
   const lectures = useLectures()
   const topics = useTopics()
@@ -162,10 +174,17 @@ function Summary({ go }: { go: (s: number) => void }) {
         ))}
       </ul>
       <div className="mt-5 flex flex-col items-start gap-2">
-        <Button disabled title="Arrives in Phase 3">
-          <Wand2 size={16} /> Generate my study timetable
+        <Button disabled={busy || !courses.length} onClick={generate}>
+          <Wand2 size={16} className={busy ? 'animate-pulse' : ''} /> {busy ? 'Building your plan…' : setup.done.generated ? 'Re-build my study timetable' : 'Generate my study timetable'}
         </Button>
-        <p className="text-xs text-slate-500">The timetable generator arrives in Phase 3 – your answers are saved and ready for it.</p>
+        <p className="text-xs text-slate-500">
+          {!courses.length
+            ? 'Add at least one course first.'
+            : setup.done.generated
+              ? "Re-building keeps sessions you've done, missed or moved yourself."
+              : 'You can change any answer later and update the plan.'}
+          {!setup.semesterEnd && courses.length > 0 && ' No semester end date yet – the plan runs until your last exam.'}
+        </p>
       </div>
     </GlassCard>
   )

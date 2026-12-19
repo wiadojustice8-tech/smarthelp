@@ -29,7 +29,7 @@ export interface Topic {
   hard: boolean
   order: number // position within the course (order taught)
   fileId?: number // which uploaded file it came from
-  taughtOn?: ISODate // optional – Phase 3 fills this from the lecture timetable if blank
+  taughtOn?: ISODate // optional – if blank, the planner estimates it from the lecture timetable
 }
 
 export interface Lecture {
@@ -82,6 +82,9 @@ export interface SetupAnswers {
   done: { timetable: boolean; notes: boolean; questions: boolean; generated: boolean }
   /** True when the current data is the demo semester. */
   isSample?: boolean
+  /** A fingerprint of everything the plan was built from – used to spot changes that need a re-plan. */
+  planHash?: string
+  generatedAt?: number
 }
 
 export const DEFAULT_SETUP: SetupAnswers = {
@@ -104,3 +107,35 @@ export const DEFAULT_SETUP: SetupAnswers = {
 
 export const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const
 export const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
+
+/* ───────── Study plan ───────── */
+
+/**
+ * - review:   a spaced review of a lecture (same/next day, ~3 days, ~7 days later)
+ * - study:    normal study of a topic you've been taught
+ * - exam-prep: revision during the run-up to a midsem or exam
+ * - practice: past questions / mixed revision in the last few days before an exam
+ */
+export type SessionKind = 'review' | 'study' | 'exam-prep' | 'practice'
+export type SessionStatus = 'planned' | 'done' | 'missed'
+
+export interface StudySession {
+  id?: number
+  date: ISODate
+  start: HHMM
+  end: HHMM
+  courseCode: string
+  kind: SessionKind
+  title: string
+  /** Plain-English reason, shown when you tap the session. */
+  reason: string
+  topicIds: number[]
+  /** Which lecture reviews this session covers, e.g. "EE 251|2026-12-14|08:00|1". Stops repeats when re-planning. */
+  reviewKeys: string[]
+  status: SessionStatus
+  /** You moved it yourself – re-planning leaves it where you put it. */
+  pinned?: boolean
+  /** If this replaces a missed session, the id of that session. */
+  rescheduledFrom?: number
+  completedAt?: number
+}

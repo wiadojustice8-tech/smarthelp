@@ -61,3 +61,44 @@ h1, h2, h3 { @apply font-display tracking-tight; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ───────── Printing (Week page → Print / PDF) ───────── */
+.print-only {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  #root {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 11pt;
+  }
+  .print-day {
+    break-inside: avoid;
+    margin-bottom: 10px;
+  }
+  .print-day h2 {
+    font-weight: 700;
+    border-bottom: 1px solid #999;
+    margin-bottom: 4px;
+  }
+  .print-day table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .print-day td {
+    padding: 2px 4px;
+    border-bottom: 1px solid #e5e5e5;
+    vertical-align: top;
+  }
+}
