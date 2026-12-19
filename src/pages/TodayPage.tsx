@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button'
 import { DayAgenda } from '../components/plan/DayAgenda'
 import { SessionSheet } from '../components/plan/SessionSheet'
 import { PlanBanner } from '../components/plan/PlanBanner'
+import { BackupReminder } from '../components/settings/BackupReminder'
 import { usePlanData } from '../components/plan/usePlanData'
 import { formatLongDate, greeting, daysBetween, formatISO, addDays } from '../lib/time'
 import { clearAllData, loadSampleSemester } from '../data/store'
@@ -99,6 +100,7 @@ export default function TodayPage() {
       </section>
 
       <PlanBanner showSetupHint={false} />
+      <BackupReminder show={generated && !setup.isSample} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {generated ? (

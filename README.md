@@ -7,13 +7,15 @@ Your personal study planner. Upload your lecture timetable and lecture notes, an
 
 Everything runs **inside your browser**. There is no server and no account, and your files never leave your device.
 
-> **Status:** Phase 4 of 5 – the offline chat assistant. ✅ Done: (1) layout, theme, 3D, (2) file uploads and setup wizard, (3) study timetable generator.
-> Coming next: (5) progress, backup, phone install, deploy.
+**Live site:** <https://wiadojustice8-tech.github.io/smarthelp/>
+
+> **Status:** version 1.0 – all 5 phases done: (1) layout, theme, 3D, (2) file uploads and setup wizard, (3) study timetable generator, (4) offline chat assistant, (5) progress page, backup/restore, iPhone app install and online deploy.
 
 ## Try it in 1 minute
 
 - **Sample semester:** on the Today page, tap **Load sample semester** to fill the app with made-up courses, classes and topics. Tap **Clear sample** when you're done.
 - **Then build the plan:** Today → step 4 → **Generate my study timetable**. Look at **Week**, **Today** and **Exams**.
+- **Progress:** the **Progress** page shows your study streak, hours this week, a chart of hours per week, exam countdowns and a progress bar for each course.
 - **Chat:** tap the round gold–purple bubble (bottom right) and ask “What should I study today?” or “Find Thevenin in my notes”.
 - **Sample files:** the `public/samples` folder has a timetable PDF, a timetable screenshot and some PowerPoint slides. Start the setup (Today → step 1) and drop them in to see how files are read.
 
@@ -55,7 +57,7 @@ cd $HOME\Documents\smarthelp
 npm run dev
 ```
 
-## 3. Get the latest version (after I add a new phase)
+## 3. Get the latest version
 
 ```powershell
 cd $HOME\Documents\smarthelp
@@ -72,16 +74,70 @@ npm run dev
 | `npm run build` | Checks the code for mistakes and makes the final website in the `dist` folder. |
 | `npm run preview` | Shows the built `dist` website, the same as it will look online. |
 | `npm run lint` | Looks for common coding problems. |
-| `npm test` | Runs the automatic checks (unit tests) for the file readers, the study planner and the chat. |
+| `npm test` | Runs the automatic checks (unit tests) for the file readers, the study planner, progress stats, backups and the chat. |
 
 > **About the "vulnerability" warning after `npm install`:** npm may say the `xlsx` (SheetJS) package has
 > known security issues. The fixed version is only published on SheetJS's own website. SmartHelp only uses it to
 > open **your own** Excel/CSV files on **your own** device, so this is low risk. To use the newest version on your laptop, run:
 > `npm install https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`
 
-## 5. Deploying it online (free, GitHub Pages)
+## 5. Put it online (free, GitHub Pages)
 
-Full step-by-step instructions, including installing it on your iPhone, come in Phase 5.
+It's already set up: every time you push changes to the `main` branch on GitHub, GitHub builds the site and publishes it at
+**<https://wiadojustice8-tech.github.io/smarthelp/>** (about 2 minutes later). The recipe is in `.github/workflows/deploy.yml`.
+
+**One-time switch (only if the site shows "404"):** on GitHub open your **smarthelp** repo → **Settings** → **Pages** (left menu) →
+under *Build and deployment*, set **Source** to **GitHub Actions**. Then go to the **Actions** tab → **Deploy to GitHub Pages** → **Run workflow**.
+
+**To publish a change you made on your laptop:**
+
+```powershell
+cd $HOME\Documents\smarthelp
+git add .
+git commit -m "Describe what you changed"
+git push
+```
+
+Then watch the **Actions** tab on GitHub: a green tick ✅ means it's live. A red ✗ means a check or the build failed – click it to read why
+(you can run `npm test` and `npm run build` on your laptop to see the same error).
+
+> Your data is **not** on GitHub. Only the website's code is. Your timetable, notes and progress stay in the browser of each device.
+
+## 6. Install it on your iPhone
+
+1. Open **<https://wiadojustice8-tech.github.io/smarthelp/>** in **Safari** (it must be Safari).
+2. Tap the **Share** button (square with an arrow ↑) → scroll down → **Add to Home Screen** → **Add**.
+3. Open **SmartHelp** from the new icon. It opens full-screen like a normal app and **works offline** (after the first visit).
+
+Important things to know:
+
+- **The home-screen app has its own storage, separate from Safari.** Set up your semester *inside the app*, not in a Safari tab. If you already set it up in Safari: Settings → **Back up** in Safari, then **Restore** that file inside the app.
+- **Photos of timetables:** the photo-reading engine (~15 MB) downloads the first time you read a photo, then works offline.
+- **Updates:** when a new version is online, SmartHelp shows *"A new version is ready – Reload"*. Tap **Reload**.
+- On a laptop (Chrome or Edge) you can install it too: click the install icon at the right end of the address bar.
+
+## 7. Backups (please do this!)
+
+Everything lives only in your browser, so if you clear Safari's data, lose your phone or delete the app, it's gone. Settings → **Your data**:
+
+- **Back up** downloads one file, e.g. `smarthelp-backup-2026-12-19.json`, with all your courses, timetable, notes text, plan and progress.
+  On iPhone, choose **Save to Files** (iCloud Drive is a good place). SmartHelp reminds you on the Today page if you haven't backed up for 2 weeks.
+- **Restore** opens a backup file. It shows what's inside and asks before **replacing** everything on this device. Use it to move to a new phone or laptop.
+- **Reset semester** starts a fresh semester: it deletes courses, lectures, notes, plan and progress (you type `reset` to confirm). Tick **Keep my routine** to keep your sleep times, study hours, rest day and blocked times. It offers a backup first.
+
+## 8. If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| `npm` is not recognised | Close and reopen PowerShell after installing Node.js. Still failing? Restart the laptop. |
+| `npm install` shows red errors | Delete the `node_modules` folder and run `npm install` again. Check you have internet. |
+| Port 5173 is in use | Another `npm run dev` is still running – close that PowerShell window, or use the new address Vite prints. |
+| The site online looks old | Pull down to refresh (or close and reopen the app), then tap **Reload** on the "new version" message. |
+| GitHub Actions shows a red ✗ | Open it to read the error. Run `npm test` and `npm run build` on your laptop, fix, then push again. |
+| The online site shows 404 | Settings → Pages → Source must be **GitHub Actions** (see section 5). |
+| My data disappeared on iPhone | You may be in Safari instead of the home-screen app (they have separate storage), or Safari's data was cleared. Restore your last backup. |
+| A file was read wrongly | Fix it in the preview before saving, or edit it later on the Lectures/Files pages. Clear, straight photos read best. |
+| The 3D background is slow | Settings → 3D quality → **Battery saver**, or turn the 3D background off. |
 
 ---
 
@@ -97,6 +153,8 @@ src/
     types.ts                What is stored: courses, topics, lectures, files, setup answers
     store.ts                Functions to read and save data
     sample.ts               The demo semester
+    backupFormat.ts         The backup file format + safety checks (tested in __tests__/)
+    backup.ts               Back up, restore and reset semester
   chat/                     The offline chat assistant (no screen code – easy to test)
     engine.ts               Understands questions and builds answers
     nlp.ts                  Finds courses, days and search words in what you type
@@ -110,7 +168,8 @@ src/
     generate.ts             The study timetable generator
     reschedule.ts           Finds a new time for a missed session
     ics.ts                  Calendar (.ics) export
-    fingerprint.ts / stats.ts  Spotting changes; streaks
+    fingerprint.ts          Spotting changes that need a new plan
+    stats.ts                Streaks, hours per week, course progress
     __tests__/              Automatic checks for the planner
   parsing/                  Reading files (all inside your browser)
     pdf.ts / pptx.ts / docx.ts / sheet.ts / ocr.ts   One reader per file type
@@ -121,6 +180,7 @@ src/
     prefs.ts                Display settings (3D on/off, quality)
     media.ts                Phone / reduced-motion detection
     time.ts                 Ghana time (GMT) date helpers
+    pwa.ts                  Offline support, "new version" message, install button
   components/
     background/Scene3D.tsx  The 3D background (Three.js)
     background/Background.tsx  Glows + decides when to show 3D
@@ -131,7 +191,10 @@ src/
     setup/                  The setup questions
     plan/                   Day list, session details, "update plan" banner
     chat/                   The chat bubble and chat window
+    settings/               Backup/restore/reset, install card, backup reminder
   pages/                    One file per page (Today, Week, Exams, Setup, …)
+public/icons/               App icons for the home screen
+.github/workflows/deploy.yml  Builds and publishes the site on every push
 scripts/copy-ocr-assets.mjs Copies the photo-reading engine into the app so it works offline
 ```
 

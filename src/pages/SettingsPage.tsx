@@ -1,8 +1,9 @@
-import { Database, Info, Monitor, Download, Upload, RotateCcw } from 'lucide-react'
+import { Info, Monitor } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'
 import { CardTitle, GlassCard } from '../components/ui/GlassCard'
 import { Toggle } from '../components/ui/Toggle'
-import { Button } from '../components/ui/Button'
+import { DataCard } from '../components/settings/DataCard'
+import { InstallCard } from '../components/settings/InstallCard'
 import { setPrefs, usePrefs, type Quality } from '../lib/prefs'
 import { isLowPowerDevice, useReducedMotion } from '../lib/media'
 import { formatTime } from '../lib/time'
@@ -56,25 +57,15 @@ export default function SettingsPage() {
           )}
         </GlassCard>
 
-        <GlassCard>
-          <CardTitle icon={<Database size={18} />}>Your data</CardTitle>
-          <p className="mb-4 text-sm text-slate-400">
-            Everything is stored in this browser only. Download a backup now and then – especially on iPhone.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" disabled><Download size={16} /> Back up</Button>
-            <Button variant="secondary" disabled><Upload size={16} /> Restore</Button>
-            <Button variant="danger" disabled><RotateCcw size={16} /> Reset semester</Button>
-          </div>
-          <p className="mt-3 text-xs text-slate-500">Backup, restore and reset arrive in Phase 5.</p>
-        </GlassCard>
+        <DataCard />
+        <InstallCard />
 
-        <GlassCard className="lg:col-span-2">
+        <GlassCard>
           <CardTitle icon={<Info size={18} />}>About</CardTitle>
           <ul className="space-y-1 text-sm text-slate-400">
             <li>Time zone: <span className="text-slate-200">Ghana (GMT)</span> – it's {formatTime()} now.</li>
             <li>No account, no server: files are read inside your browser and never uploaded.</li>
-            <li>SmartHelp v0.4 · Phase 4</li>
+            <li>SmartHelp v1.0</li>
           </ul>
         </GlassCard>
       </div>
